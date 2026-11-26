@@ -293,16 +293,24 @@ até essa descoberta.
   tabela, no ranking e em todos os demais cálculos (só sai desse
   destaque específico). Para excluir outro município do mesmo destaque
   no futuro, adicionar o nome ao mesmo conjunto.
-- `enviar.py`: publica `dados.json` em `partelli.pro/tce` por FTP(S), nos
-  mesmos moldes do `robo/enviar.py` (guarda a versão anterior como
-  `dados_anterior.json`). **Também reenvia `site/tce/index.html` e
+- `enviar.py`: publica `dados.json` em `partelli.pro/tce` somente por FTP
+  seguro (FTPS; sem TLS o envio é cancelado, desde 26/11/2026), nos mesmos
+  moldes do `robo/enviar.py`: envia primeiro como `dados_novo.json`, confere
+  o tamanho e só então guarda a versão anterior como `dados_anterior.json`
+  e troca pelo novo (uma queda no envio não tira a página do ar). **Também reenvia `site/tce/index.html` e
   `.htaccess` a cada execução** (lidos direto do repositório, relativo ao
   próprio script) — por isso uma mudança só na página (sem mexer em
   `extrair.py`/`montar.py`) só vai ao ar depois de uma execução do
   workflow `robo_tce_es.yml` (manual via `workflow_dispatch` ou no
   próximo agendamento); só dar `git push` não publica a página sozinho.
   Credenciais em `~/.config/robo_tce_es/.env` (modelo em `.env.exemplo`).
-- `robo.sh`: encadeia `extrair.py` → `montar.py` → trava de variação (40%,
+- `conferir.py`: trava de segurança (desde 26/11/2026), usada pelo
+  `robo.sh` e pelo workflow. No mesmo período (`anoRef`/`mesMax`) recusa
+  variação acima de 40% na aplicação total ou no valor por habitante;
+  recusa período anterior ao publicado; quando o período muda (mês novo ou
+  virada do ano) não aplica os 40%, porque valores acumulados mudam de
+  patamar de forma legítima (ex.: janeiro x dezembro).
+- `robo.sh`: encadeia `extrair.py` → `montar.py` → `conferir.py` (trava,
   comparando com `saida/publicado.json`) → `enviar.py`. Para uso no
   computador ou Hostinger, se um dia for preciso trocar de GitHub Actions.
 - `testar_acesso.py`: teste original via Playwright (navegador) — mantido

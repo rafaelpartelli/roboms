@@ -26,14 +26,13 @@ def ler_env():
 def conectar(cfg):
     if not cfg.get('FTP_HOST'):
         raise SystemExit('servidor FTP não informado em ' + str(ENV))
+    # somente FTP seguro (FTPS): sem conexão criptografada, não envia usuário e senha
     try:
         ftp = ftplib.FTP_TLS(cfg['FTP_HOST'], timeout=60)
         ftp.login(cfg['FTP_USUARIO'], cfg['FTP_SENHA'])
         ftp.prot_p()
     except Exception as erro:
-        print('aviso: FTP seguro indisponível, usando FTP padrão:', erro)
-        ftp = ftplib.FTP(cfg['FTP_HOST'], timeout=60)
-        ftp.login(cfg['FTP_USUARIO'], cfg['FTP_SENHA'])
+        raise SystemExit(f'FTP seguro (TLS) indisponível, envio cancelado sem expor a senha: {erro}')
     pastas = [cfg.get('FTP_PASTA', ''), 'domains/partelli.pro/public_html/tce', 'public_html/tce', 'tce']
     for p in [x for x in pastas if x]:
         try:
@@ -45,13 +44,17 @@ def conectar(cfg):
 
 def enviar(arquivo):
     cfg = ler_env(); ftp = conectar(cfg)
-    nomes = ftp.nlst()
-    if 'dados.json' in nomes:  # guarda a versão anterior
+    # 1) envia como arquivo temporário e confere o tamanho; o publicado segue intacto se falhar
+    tam_local = os.path.getsize(arquivo)
+    with open(arquivo, 'rb') as f:
+        ftp.storbinary('STOR dados_novo.json', f)
+    if ftp.size('dados_novo.json') != tam_local:
+        raise SystemExit('envio incompleto: tamanho no servidor difere do arquivo local; publicado mantido')
+    # 2) só então guarda a versão anterior e troca pelo novo
+    if 'dados.json' in ftp.nlst():
         try: ftp.delete('dados_anterior.json')
         except ftplib.error_perm: pass
         ftp.rename('dados.json', 'dados_anterior.json')
-    with open(arquivo, 'rb') as f:
-        ftp.storbinary('STOR dados_novo.json', f)
     ftp.rename('dados_novo.json', 'dados.json')
     tam = ftp.size('dados.json')
     # página estática: reenviada sempre (arquivo pequeno), para publicar qualquer

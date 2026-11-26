@@ -11,6 +11,8 @@ Baixa diariamente o Diário Oficial da União pelo INLABS (Imprensa Nacional), f
 | `robo_dou.py` | Robô principal (login no INLABS, filtro, CSV, e-mail opcional, radar.json) |
 | `run_robo.sh` | Executa o robô com o ambiente virtual e as credenciais do `.env` |
 | `publicar_radar.sh` | Envia o `radar.json` ao site por FTP com TLS |
+
+**GitHub Actions (desde 26/11/2026):** como `saida/` não é versionada, o workflow `radar-dou.yml` baixa antes o `radar.json` publicado em partelli.pro/radar e o passa em `RADAR_BASE`, para mesclar as portarias novas com o histórico e preservar as seções `nacional` e `es`. Se o arquivo publicado não puder ser lido, o job para e nada é publicado.
 | `robo-dou.service` / `robo-dou.timer` | Agendamento systemd (todos os dias às 09:30) |
 | `requirements.txt` | Dependências Python |
 | `.env.exemplo` | Modelo das variáveis; copiar para `.env` e preencher |

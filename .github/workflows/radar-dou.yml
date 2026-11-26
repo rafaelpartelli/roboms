@@ -45,11 +45,26 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r robo_dou/requirements.txt
 
+      # A pasta saida/ nao e versionada: sem este passo cada execucao comecaria do zero e o site
+      # perderia o historico de portarias e as secoes "nacional" e "es" do radar.json.
+      # Se o arquivo publicado nao puder ser lido, o job para aqui e nada e publicado.
+      - name: Baixar radar.json publicado (base para a mescla)
+        working-directory: robo_dou
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 "https://partelli.pro/radar/radar.json?x=$(date +%s)" -o radar_publicado.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open("radar_publicado.json", encoding="utf-8"))
+          assert isinstance(d.get("portarias"), list), "radar.json publicado sem a lista de portarias"
+          print(f"base: {len(d['portarias'])} portarias, nacional={len(d.get('nacional', []))}, es={len(d.get('es', []))}")
+          PY
+
       - name: Rodar robo DOU (login INLABS + gerar radar.json)
         working-directory: robo_dou
         env:
           INLABS_EMAIL: ${{ secrets.INLABS_EMAIL }}
           INLABS_SENHA: ${{ secrets.INLABS_SENHA }}
+          RADAR_BASE: radar_publicado.json
         run: python3 robo_dou.py --days 1
 
       - name: Publicar radar.json no site (FTP/TLS)

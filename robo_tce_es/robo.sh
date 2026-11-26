@@ -16,18 +16,11 @@ command -v "$DIR/.venv/bin/python" >/dev/null 2>&1 && PY="$DIR/.venv/bin/python"
 "$PY" extrair.py "bruto/$HOJE.json"
 "$PY" montar.py "bruto/$HOJE.json" "saida/dados.json"
 
-# trava de segurança: não publica se a aplicação total ou o valor por habitante
-# variarem mais de 40% em relação à última publicação (mesmo padrão do robô InvestSUS)
+# trava de segurança: no mesmo período (ano/mês), não publica se a aplicação total ou o valor
+# por habitante variarem mais de 40% em relação à última publicação; recusa período anterior ao
+# publicado (mesmo padrão do robô InvestSUS). Regras em conferir.py.
 if [ -f saida/publicado.json ]; then
-  "$PY" - <<'EOF'
-import json, sys
-n = json.load(open('saida/dados.json')); a = json.load(open('saida/publicado.json'))
-for chave, rotulo in [('aplicacao', 'aplicação total'), ('valorHab', 'valor médio por habitante')]:
-    vn, va = n['es'].get(chave), a['es'].get(chave)
-    if va and not 0.6 < (vn / va) < 1.5:
-        sys.exit(f"variação suspeita em {rotulo}: {va:.0f} -> {vn:.0f}; publicação suspensa")
-print('aplicação:', a['es']['aplicacao'], '->', n['es']['aplicacao'])
-EOF
+  "$PY" conferir.py saida/dados.json saida/publicado.json
 fi
 
 "$PY" enviar.py saida/dados.json
