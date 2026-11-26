@@ -1,0 +1,55 @@
+{
+  "_leia": "Lista do que o Agente Supervisor vigia. max_horas = idade máxima do dado para ficar VERDE; até 2x fica AMARELO; acima, VERMELHO. metrica = caminho no JSON (use * para somar todos os itens) comparado com a versão anterior do mesmo arquivo no Git; variação acima de limite_variacao gera alerta.",
+  "limite_variacao": 0.4,
+  "repositorios": {
+    "roboms": "https://github.com/rafaelpartelli/roboms.git",
+    "sala-gestao": "https://github.com/rafaelpartelli/sala-gestao.git",
+    "painel-editais": "https://github.com/rafaelpartelli/painel-editais.git",
+    "sala-vereador": "https://github.com/rafaelpartelli/sala-vereador.git",
+    "gestao-hospitalar": "https://github.com/rafaelpartelli/gestao-hospitalar.git"
+  },
+  "paineis": [
+    {"painel": "Radar de Recursos SUS (InvestSUS)", "site": "partelli.pro/gestor/recursos", "robo": "roboms/robo (computador do Rafael)", "agenda": "semanal, sexta 15h",
+     "repo": "sala-gestao", "arquivo": "dados/financiamento.json", "campo_data": "dados.meta.gerado", "max_horas": 192, "metrica": "dados.uf.*.s", "nota": "lido da cópia que a Sala de Gestão baixa do site todo dia"},
+    {"painel": "Radar DOU (portarias MS)", "site": "partelli.pro/radar", "robo": "roboms/robo_dou (Actions e Hostinger)", "agenda": "diária 01:46",
+     "repo": "sala-gestao", "arquivo": "dados/portarias.json", "campo_data": "atualizado", "max_horas": 36, "nota": "lido da cópia que a Sala de Gestão baixa do site todo dia"},
+    {"painel": "Painel TCE-ES", "site": "partelli.pro/tce", "robo": "roboms/robo_tce_es (Actions)", "agenda": "diária 20:00",
+     "actions": {"repo": "roboms", "workflow": "robo_tce_es.yml", "job_real": "atualizar"}, "max_horas": 36},
+
+    {"painel": "Sala de Gestão: dengue", "repo": "sala-gestao", "arquivo": "dados/dengue_resumo.json", "campo_data": "gerado_em", "max_horas": 36, "metrica": "ufs.*.municipios", "agenda": "diária"},
+    {"painel": "Sala de Gestão: chikungunya", "repo": "sala-gestao", "arquivo": "dados/chikungunya_resumo.json", "campo_data": "gerado_em", "max_horas": 36, "agenda": "diária"},
+    {"painel": "Sala de Gestão: emendas da União", "repo": "sala-gestao", "arquivo": "dados/emendas.json", "campo_data": "gerado_em", "max_horas": 36, "agenda": "diária"},
+    {"painel": "Sala de Gestão: notas técnicas", "repo": "sala-gestao", "arquivo": "dados/notas.json", "campo_data": "gerado_em", "max_horas": 36, "agenda": "diária"},
+    {"painel": "Sala de Gestão: CAUC", "repo": "sala-gestao", "arquivo": "dados/cauc.json", "campo_data": "gerado_em", "max_horas": 36, "metrica": "municipios", "agenda": "diária"},
+    {"painel": "Sala de Gestão: transferências da União", "repo": "sala-gestao", "arquivo": "dados/transferencias.json", "campo_data": "gerado_em", "max_horas": 36, "metrica": "ufs.*.0", "agenda": "diária"},
+    {"painel": "Sala de Gestão: receita (RREO)", "repo": "sala-gestao", "arquivo": "dados/receita.json", "campo_data": "gerado_em", "max_horas": 36, "agenda": "diária"},
+    {"painel": "Sala de Gestão: pessoal (RGF)", "repo": "sala-gestao", "arquivo": "dados/pessoal.json", "campo_data": "gerado_em", "max_horas": 36, "metrica": "municipios_com_pessoal", "agenda": "diária"},
+    {"painel": "Sala de Gestão: rede CNES", "repo": "sala-gestao", "arquivo": "dados/rede_resumo.json", "campo_data": "gerado_em", "max_horas": 192, "metrica": "estabelecimentos_lidos", "agenda": "semanal, segunda"},
+    {"painel": "Sala de Gestão: leitos", "repo": "sala-gestao", "arquivo": "dados/leitos.json", "campo_data": "gerado_em", "max_horas": 192, "agenda": "semanal, segunda"},
+    {"painel": "Sala de Gestão: equipes", "repo": "sala-gestao", "arquivo": "dados/equipes.json", "campo_data": "gerado_em", "max_horas": 192, "agenda": "semanal, segunda"},
+    {"painel": "Sala de Gestão: profissionais", "repo": "sala-gestao", "arquivo": "dados/profissionais_resumo.json", "campo_data": "gerado_em", "max_horas": 192, "agenda": "semanal, segunda"},
+    {"painel": "Sala de Gestão: equipamentos", "repo": "sala-gestao", "arquivo": "dados/equipamentos.json", "campo_data": "gerado_em", "max_horas": 192, "agenda": "semanal, segunda"},
+    {"painel": "Sala de Gestão: Atenção Primária", "repo": "sala-gestao", "arquivo": "dados/aps_meta.json", "campo_data": "gerado_em", "max_horas": 840, "agenda": "mensal, dia 1"},
+    {"painel": "Sala de Gestão: SIOPS", "repo": "sala-gestao", "arquivo": "dados/siops_resumo.json", "campo_data": "gerado_em", "max_horas": 840, "agenda": "mensal, dia 1"},
+    {"painel": "Sala de Gestão: despesa municipal", "repo": "sala-gestao", "arquivo": "dados/despesa.json", "campo_data": "gerado_em", "max_horas": 840, "agenda": "mensal, dia 1"},
+    {"painel": "Sala de Gestão: planos de saúde (ANS)", "repo": "sala-gestao", "arquivo": "dados/ans.json", "campo_data": "gerado_em", "max_horas": 840, "agenda": "mensal, dia 1"},
+    {"painel": "Sala de Gestão: território", "repo": "sala-gestao", "arquivo": "dados/territorio.json", "campo_data": "gerado_em", "max_horas": 840, "agenda": "mensal, dia 1"},
+
+    {"painel": "Painel de Editais (PNCP)", "site": "partelli.pro/editais", "repo": "painel-editais", "arquivo": "dados/meta.json", "campo_data": "ultima_rodada_completa", "max_horas": 36, "contar_vazio": "ufs_com_erro", "agenda": "diária 21:00", "nota": "usa a última rodada COMPLETA: atualizado_em muda mesmo quando as UFs falham e o arquivo anterior é mantido"},
+    {"painel": "Painel de Editais: total de editais", "repo": "painel-editais", "arquivo": "dados/resumo.json", "campo_data": "atualizado_em", "max_horas": 36, "metrica": "ufs.*.n", "agenda": "diária 21:00"},
+    {"painel": "Sala do Vereador (portais municipais ES)", "site": "partelli.pro/vereador", "repo": "sala-vereador", "arquivo": "dados/mun/_indice.json", "campo_data": "atualizado", "max_horas": 36, "metrica": "municipios.*.portal", "agenda": "diária 20:00"},
+    {"painel": "Gestão Hospitalar (SIH, SIA, CNES)", "repo": "gestao-hospitalar", "ramo": "dados", "commit_mais_recente": true, "max_horas": 48, "agenda": "diária no notebook", "nota": "só monitorável se o notebook publicar no ramo dados (PUBLICAR_GITHUB=1)"}
+  ],
+  "workflows_actions": [
+    {"repo": "roboms", "workflow": "radar-dou.yml", "rotulo": "Radar DOU"},
+    {"repo": "roboms", "workflow": "robo_tce_es.yml", "rotulo": "Painel TCE-ES"},
+    {"repo": "sala-gestao", "workflow": "sondar.yml", "rotulo": "Sala de Gestão: coleta diária (fila de todos os coletores)"},
+    {"repo": "sala-gestao", "workflow": "receita_pessoal.yml", "rotulo": "Sala de Gestão: receita e pessoal"},
+    {"repo": "painel-editais", "workflow": "coletar.yml", "rotulo": "Painel de Editais"},
+    {"repo": "sala-vereador", "workflow": "coletar.yml", "rotulo": "Sala do Vereador"}
+  ],
+  "fora_do_monitoramento": [
+    {"item": "recursos (Radar Federativo)", "motivo": "Fase 1 em teste, roda manualmente no notebook"},
+    {"item": "Radar Saúde Pública (newsletter)", "motivo": "tarefa agendada do Claude; a entrega chega por e-mail"}
+  ]
+}
